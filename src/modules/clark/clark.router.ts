@@ -2,7 +2,6 @@ import { Router } from "express";
 import { FeaturedRouteHandler } from "./feature-module/featured.router";
 import { HierarchydRouteHandler } from "./hierarchy-module/hierarchy.router";
 import { LearningObjectsRouteHandler } from "./learning-object-module/learning-objects.router";
-import { NotificationsRouteHandler } from "./notification-module/notifications.router";
 import { RatingsRouteHandler } from "./rating-module/ratings.router";
 import { ReportsRouteHandler } from "./report-module/reports.router";
 import { StandardGuidelinesRouteHandler } from "./standard-guidelines-module/standard-guidelines.router";
@@ -30,7 +29,6 @@ export class ClarkRouteHandler {
         router.use(HierarchydRouteHandler.build());
         router.use(LearningObjectsRouteHandler.build());
         router.use(MetricsRouteHandler.build());
-        router.use(NotificationsRouteHandler.build());
         router.use(RatingsRouteHandler.build());
         router.use(ReportsRouteHandler.build());
         router.use(StandardGuidelinesRouteHandler.build());
