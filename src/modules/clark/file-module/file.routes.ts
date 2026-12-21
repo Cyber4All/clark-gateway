@@ -35,6 +35,11 @@ export const FILE_ROUTES: ProxyRoute[] = [
     },
     {
         method: HTTPMethod.POST,
+        path: "/learning-objects/:learningObjectId/materials/files/:fileId/processing-status/start",
+        auth: true,
+    },
+    {
+        method: HTTPMethod.POST,
         path: "/learning-objects/:learningObjectId/materials/files",
         auth: true,
     },
