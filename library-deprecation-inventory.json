@@ -1,0 +1,151 @@
+{
+    "ticket": "SC-40720",
+    "repository": "CLARK-Gateway",
+    "branch": "chore/sc-40720/deprecate-library-across-the-clark-ecosystem-gateway",
+    "scope": "Retire only the saved-item Library gateway proxy routes; preserve all shared gateway infrastructure and supported routes.",
+    "inspection": {
+        "date": "2026-12-09",
+        "repositoryInstructions": "No AGENTS.md files were present in or above the repository worktree.",
+        "clientInventory": "../clark-client/library-deprecation-inventory.json was reviewed. It records removal of client saved-item Library exposure while retaining authenticated /download-history and download behavior.",
+        "workingTreeBeforeChange": "Clean; no unrelated edits were present.",
+        "routeDefinitionsBeforeChange": [
+            {
+                "method": "GET",
+                "path": "/users/:username/library",
+                "auth": true,
+                "file": "src/modules/clark/library-module/library.routes.ts"
+            },
+            {
+                "method": "POST",
+                "path": "/users/:username/library",
+                "auth": true,
+                "file": "src/modules/clark/library-module/library.routes.ts"
+            },
+            {
+                "method": "DELETE",
+                "path": "/users/:username/library/:id",
+                "auth": true,
+                "file": "src/modules/clark/library-module/library.routes.ts"
+            }
+        ]
+    },
+    "entries": [
+        {
+            "classification": "remove",
+            "files": [
+                "src/modules/clark/library-module/library.routes.ts",
+                "src/modules/clark/library-module/library.router.ts",
+                "src/modules/clark/clark.router.ts"
+            ],
+            "routes": [
+                "GET /users/:username/library",
+                "POST /users/:username/library",
+                "DELETE /users/:username/library/:id"
+            ],
+            "knownConsumers": [
+                "src/modules/clark/clark.router.ts registration only",
+                "External legacy callers; no in-repository application consumer was found"
+            ],
+            "plannedAction": "Remove the isolated Library route array, proxy handler, and its CLARK router registration after confirming no other source imports them.",
+            "completedAction": "Removed the route files, import, and registration.",
+            "reason": "All three entries proxy the retired saved-item Library API and have no remaining supported in-repository consumer."
+        },
+        {
+            "classification": "retain",
+            "files": [
+                "src/modules/clark/user-module/users.routes.ts",
+                "src/modules/clark/file-module/file.routes.ts",
+                "src/modules/clark/learning-object-module/bundling.routes.ts",
+                "src/modules/clark/learning-object-module/learning-objects.routes.ts",
+                "src/modules/clark/learning-object-module/search.routes.ts",
+                "src/modules/clark/collection-module/collections.routes.ts",
+                "src/modules/clark/playlist-module/playlist.routes.ts"
+            ],
+            "knownConsumers": [
+                "Download History: GET /users/download-history and GET /users/:username/download-history",
+                "Downloads: GET /learning-objects/:learningObjectId/files/:fileId/download and bundle routes",
+                "Browse and details: learning-object search and detail routes",
+                "Builder: authenticated learning-object creation, update, and build routes",
+                "Collections and playlists: their dedicated route modules"
+            ],
+            "plannedAction": "Do not alter supported routes or their route registrations.",
+            "completedAction": "No changes made.",
+            "reason": "These routes are independently registered and are outside the retired Library API."
+        },
+        {
+            "classification": "retain",
+            "files": [
+                "src/shared/functions/build-proxy-router.ts",
+                "src/middlewares/authenticate-request.ts",
+                "src/config/express/express.config.ts",
+                "src/middlewares/error-parser.ts",
+                "src/config/sentry/logging.driver.ts"
+            ],
+            "knownConsumers": ["All retained proxy routes"],
+            "plannedAction": "Preserve shared proxying, authentication, logging, and error handling.",
+            "completedAction": "No changes made.",
+            "reason": "They are shared gateway infrastructure, not Library-specific code."
+        },
+        {
+            "classification": "approval-required",
+            "files": [],
+            "knownConsumers": [
+                "CLARK service data stores and external legacy API callers"
+            ],
+            "plannedAction": "Do not delete service endpoints, database collections, indexes, or saved records in this gateway ticket.",
+            "completedAction": "No database or user-data changes occurred.",
+            "reason": "The gateway has no database implementation, and data/service lifecycle changes require separate service-owner approval."
+        }
+    ],
+    "dependencyRequirements": {
+        "sourceAudit": "A repository-wide source search found Library route symbols and exact /users/:username/library paths only in the removed module and CLARK router registration.",
+        "clientDependency": "The reviewed client inventory identifies no remaining saved-item Library API helper and retains Download History separately.",
+        "deploymentOrder": [
+            "Deploy the client version that no longer calls saved-item Library routes.",
+            "Deploy this gateway change to stop exposing the three retired proxy routes.",
+            "Monitor gateway 404s for the retired paths and coordinate separately with any external caller discovered in telemetry."
+        ]
+    },
+    "transitionalBehavior": {
+        "required": false,
+        "behavior": "No compatibility proxy, redirect, or replacement endpoint is added. After deployment, old callers to the retired paths fall through to Express's normal unmatched-route 404 behavior rather than reaching the CLARK service.",
+        "reason": "The client has already removed the saved-item Library consumer. A gateway compatibility handler would continue exposing the retired API."
+    },
+    "testsAndDocumentation": {
+        "inspected": [
+            "package.json",
+            "tsconfig.json",
+            "src/config/express/express.config.ts",
+            "src/shared/functions/build-proxy-router.ts",
+            "all src/modules/clark route modules",
+            "../clark-client/library-deprecation-inventory.json"
+        ],
+        "affectedTests": "No test files or test script exist in this repository, so there were no route tests to update.",
+        "documentation": "This inventory is the affected documentation for SC-40720."
+    },
+    "verification": {
+        "planned": [
+            "Run TypeScript build and lint checks.",
+            "Search for removed symbols and paths.",
+            "Inspect retained supported route definitions and registrations.",
+            "Validate this inventory as JSON and check the diff for whitespace errors."
+        ],
+        "results": [
+            "npm run build passed (TypeScript compilation completed successfully).",
+            "npm run lint completed with no errors; it reported one existing no-console warning in unchanged src/config/sentry/logging.driver.ts.",
+            "JSON.parse validated this inventory.",
+            "A post-change source search found no Library route symbols or retired paths under src; the retired paths remain documented only in this inventory.",
+            "Route-definition inspection confirmed Download History, downloads, browse/details, builder, playlists, and collections remain in independently registered modules.",
+            "git diff --check passed."
+        ],
+        "limitations": [
+            "There is no automated route-test framework in package.json.",
+            "No live authenticated gateway or downstream CLARK-service checks are performed by this repository-only change."
+        ]
+    },
+    "dataChanges": {
+        "databaseChanges": false,
+        "userDataChanges": false,
+        "confirmation": "No database collections, indexes, saved records, or user data were deleted or modified."
+    }
+}
